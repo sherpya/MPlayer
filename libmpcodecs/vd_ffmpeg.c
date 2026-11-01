@@ -510,13 +510,8 @@ static void uninit(sh_video_t *sh){
             );
     }
 
-    if (avctx) {
-        if (avctx->codec && avcodec_close(avctx) < 0)
-            mp_msg(MSGT_DECVIDEO, MSGL_ERR, MSGTR_CantCloseCodec);
-
-        av_freep(&avctx->extradata);
+    if (avctx)
         av_freep(&avctx->hwaccel_context);
-    }
 
     avcodec_free_context(&avctx);
     av_frame_free(&ctx->pic);

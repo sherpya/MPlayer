@@ -366,10 +366,12 @@ static void handle_stream(demuxer_t *demuxer, AVFormatContext *avfc, int i) {
             if (demuxer->audio->id != i)
                 st->discard= AVDISCARD_ALL;
             if (priv->audio_streams == 0) {
-                size_t rg_size;
-                AVReplayGain *rg = (AVReplayGain*)av_stream_get_side_data(st, AV_PKT_DATA_REPLAYGAIN, &rg_size);
-                if (rg && rg_size >= sizeof(*rg)) {
-                    priv->r_gain = rg->track_gain / 10000;
+                const AVPacketSideData *rg = av_packet_side_data_get(
+                    st->codecpar->coded_side_data,
+                    st->codecpar->nb_coded_side_data,
+                    AV_PKT_DATA_REPLAYGAIN);
+                if (rg && rg->size >= sizeof(AVReplayGain)) {
+                    priv->r_gain = ((AVReplayGain *)rg->data)->track_gain / 10000;
                 }
             } else
                 priv->r_gain = INT32_MIN;
@@ -378,7 +380,10 @@ static void handle_stream(demuxer_t *demuxer, AVFormatContext *avfc, int i) {
         }
         case AVMEDIA_TYPE_VIDEO:{
             AVDictionaryEntry *rot = av_dict_get(st->metadata, "rotate",   NULL, 0);
-            const int32_t *disp_matrix = (const int32_t *)av_stream_get_side_data(st, AV_PKT_DATA_DISPLAYMATRIX, NULL);
+            const AVPacketSideData *dm = av_packet_side_data_get(
+                st->codecpar->coded_side_data,
+                st->codecpar->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+            const int32_t *disp_matrix = dm ? (const int32_t *)dm->data : NULL;
             sh_video_t* sh_video;
             BITMAPINFOHEADER *bih;
             sh_video=new_sh_video_vid(demuxer, i, priv->video_streams);

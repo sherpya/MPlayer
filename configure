@@ -1281,7 +1281,7 @@ for ac_option do
   --enable-libopencore_amrwb)   _libopencore_amrwb=yes  ;;
   --disable-libopencore_amrwb)  _libopencore_amrwb=no   ;;
   --enable-ffmpeg_a)    ffmpeg_a=yes    ;;
-  --disable-ffmpeg_a)   ffmpeg_a=no     ;;
+  --disable-ffmpeg_a)   ffmpeg_a=no && _yasm='' ;;
   --enable-ffmpeg_so)   ffmpeg_so=yes   ;;
   --disable-ffmpeg_so)  ffmpeg_so=no    ;;
   --enable-postproc)    postproc=yes    ;;
